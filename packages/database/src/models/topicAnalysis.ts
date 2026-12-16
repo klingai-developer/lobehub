@@ -315,7 +315,8 @@ export class TopicAnalysisModel {
         and(
           eq(topicAnalyses.taxonomyVersion, taxonomyVersion),
           source
-            ? sql`${topicAnalyses.review} -> ${source}::text IS NOT NULL`
+            ? // Key existence, not `-> key IS NOT NULL`: see jsonbNullTest.test.ts.
+              sql`coalesce(jsonb_exists(${topicAnalyses.review}, ${source}::text), false)`
             : isNotNull(topicAnalyses.review),
           after
             ? or(
